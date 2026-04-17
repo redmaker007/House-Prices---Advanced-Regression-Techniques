@@ -1,9 +1,19 @@
+import os
 import pandas as pd
 
-# 读数据
-def load_data(): 
-    train = pd.read_csv("data/train.csv")
-    test = pd.read_csv("data/test.csv")
+def load_data():
+    # 获取绝对路径
+    current_file_dir = os.path.dirname(os.path.abspath(__file__))
+    project_base_dir = os.path.join(current_file_dir, os.pardir) 
+    data_path = os.path.join(project_base_dir, "data") 
+
+    # 拼接路径获得完整路径读取内容
+    train_file_path = os.path.join(data_path, "train.csv")
+    test_file_path = os.path.join(data_path, "test.csv")
+
+    train = pd.read_csv(train_file_path)
+    test = pd.read_csv(test_file_path)
+
     return train, test
 
 # 将答案剔除放入y，剩余数据放入x

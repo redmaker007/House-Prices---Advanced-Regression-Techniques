@@ -9,12 +9,13 @@ from src.data_preprocessing import (
     align_test_columns
 )
 from src.model import train_random_forest, predict_with_model
-from src.cross_validation import k_fold_train
+from src.cross_validation import k_fold_train, grid_search_parameters
 from src.feature_optimization import (
     transform_target,
     inverse_transform_target,
     drop_id_column
 )
+import numpy as np
 
 train, test = load_data()
 
@@ -43,6 +44,28 @@ test_encoded = encode_categorical(test_filled)
 # 对齐 test 到 train
 test_aligned = align_test_columns(X_encoded, test_encoded)
 
-# 先做 K 折验证
-cv_score = k_fold_train(X_encoded, y_log, k=5)
-print("K-Fold CV RMSE:", cv_score)
+
+param_grid = {
+    "n_estimators": np.unique(np.round(np.linspace(265, 265, 5))).astype(int).tolist(),
+    "max_depth": np.unique(np.round(np.linspace(19, 19, 5))).astype(int).tolist(),
+    "min_samples_split": np.unique(np.round(np.linspace(2, 2, 5))).astype(int).tolist(),
+    "min_samples_leaf": np.unique(np.round(np.linspace(1, 1, 5))).astype(int).tolist()
+}
+
+
+best_params, best_score, all_results = grid_search_parameters(
+    X_encoded,
+    y_log,
+    param_grid,
+    k=5
+)
+
+print("-" * 50)
+print("最优参数:", best_params)
+print("最优RMSE:", best_score)
+
+with open("best_result.txt", "w", encoding="utf-8") as f:
+    f.write(f"Best Params: {best_params}\n")
+    f.write(f"Best Score: {best_score}\n")
+
+print(param_grid)
