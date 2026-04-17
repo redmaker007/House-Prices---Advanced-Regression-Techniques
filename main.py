@@ -8,7 +8,7 @@ from src.data_preprocessing import (
     encode_categorical,
     align_test_columns
 )
-from src.model import train_random_forest, predict_with_model
+from src.model import train_random_forest, predict_with_model, best_random_forest
 from src.cross_validation import k_fold_train, grid_search_parameters
 from src.feature_optimization import (
     transform_target,
